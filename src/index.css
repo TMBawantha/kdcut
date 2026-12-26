@@ -619,3 +619,12 @@ input[type=range] { min-width: 0; height: 16px; cursor: pointer; }
   .btn { transition: none; }
 }
 .zoom-controls { display: flex; align-items: center; gap: 4px; }
+.clip[data-testid=clip-audio] { padding-bottom: 16px; }
+.waveform {
+  position: absolute;
+  inset: auto 8px 3px;
+  width: calc(100% - 16px);
+  height: 14px;
+  color: #63e2ba;
+  pointer-events: none;
+}

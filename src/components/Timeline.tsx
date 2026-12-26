@@ -1,3 +1,4 @@
+import { Waveform } from './Waveform'
 import { Undo2, Redo2, Scissors, Trash2, Type, Minus, Plus, Maximize2, Film, AudioLines } from 'lucide-react'
 import { useMemo, useRef, type PointerEvent as ReactPointerEvent } from 'react'
 import { useProjectStore } from '../store/projectStore'
@@ -12,6 +13,8 @@ function clipColor(clip: TimelineClip): string {
 
 export function Timeline() {
   const tracks = useProjectStore((state) => state.tracks)
+  const assets = useProjectStore((state) => state.assets)
+  const audio = useMemo(() => new Map(assets.filter(a => a.kind === "audio").map(a => [a.id, a])), [assets])
   const clips = useProjectStore((state) => state.clips)
   const playhead = useProjectStore((state) => state.playhead)
   const pxPerSecond = useProjectStore((state) => state.pxPerSecond)
@@ -251,6 +254,9 @@ export function Timeline() {
                       onPointerCancel={finishDrag}
                     >
                       <span className="clip-handle start" data-handle="start" />
+                      {clip.kind === "audio" && clip.assetId && audio.has(clip.assetId) && (
+                        <Waveform key={clip.assetId} asset={audio.get(clip.assetId)!} start={clip.trimIn} duration={clip.duration} />
+                      )}
                       {clip.kind === 'text' ? clip.text : clip.name}
                       <span className="clip-handle end" data-handle="end" />
                     </div>
