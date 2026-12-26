@@ -10,6 +10,8 @@ function clipColor(clip: TimelineClip): string {
 }
 
 export function Timeline() {
+  const canUndo = useProjectStore((s) => s.past.length > 0 && !s.busyLabel && s.exportProgress === null)
+  const canRedo = useProjectStore((s) => s.future.length > 0 && !s.busyLabel && s.exportProgress === null)
   const tracks = useProjectStore((state) => state.tracks)
   const clips = useProjectStore((state) => state.clips)
   const playhead = useProjectStore((state) => state.playhead)
@@ -48,6 +50,12 @@ export function Timeline() {
   return (
     <section className="timeline">
       <div className="timeline-toolbar">
+        <button className="btn" disabled={!canUndo} title="Undo (Ctrl/Cmd + Z)" onClick={() => useProjectStore.getState().undo()}>
+          Undo
+        </button>
+        <button className="btn" disabled={!canRedo} title="Redo (Ctrl/Cmd + Shift + Z)" onClick={() => useProjectStore.getState().redo()}>
+          Redo
+        </button>
         <button className="btn" data-testid="split-clip" onClick={splitSelected}>
           Split at playhead
         </button>
