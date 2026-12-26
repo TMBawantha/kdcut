@@ -126,6 +126,7 @@ export function Timeline() {
                           : target.dataset.handle === 'end'
                             ? 'end'
                             : 'move'
+                        useProjectStore.getState().beginEdit()
                         dragRef.current = {
                           clipId: clip.id,
                           mode,
@@ -147,7 +148,8 @@ export function Timeline() {
                           trimClip(clip.id, 'end', drag.originEnd + delta)
                         }
                       }}
-                      onPointerUp={() => {
+                      onLostPointerCapture={() => {
+                        useProjectStore.getState().endEdit()
                         dragRef.current = null
                         persist()
                       }}

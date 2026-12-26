@@ -20,7 +20,15 @@ export default function App() {
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
       const target = event.target as HTMLElement | null
-      if (target && ['INPUT', 'TEXTAREA'].includes(target.tagName)) return
+      if (event.defaultPrevented || event.isComposing || target?.isContentEditable) return
+      if (target && ['INPUT', 'TEXTAREA', 'SELECT'].includes(target.tagName)) return
+      if ((event.ctrlKey || event.metaKey) && !event.altKey && event.key.toLowerCase() === 'z') {
+        event.preventDefault()
+        const { undo, redo } = useProjectStore.getState()
+        if (event.shiftKey) redo()
+        else undo()
+        return
+      }
       if (event.code === 'Space') {
         event.preventDefault()
         togglePlay()

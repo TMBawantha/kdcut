@@ -46,7 +46,17 @@ function nextStartOnTrack(clips: TimelineClip[], trackId: string): number {
     .reduce((max, clip) => Math.max(max, clipEnd(clip)), 0)
 }
 
+type TimelineFrame = Pick<EditorState, 'clips' | 'selectedClipId'>
+
 interface EditorState {
+  past: TimelineFrame[]
+  future: TimelineFrame[]
+  grouping: boolean
+  recorded: boolean
+  beginEdit: () => void
+  endEdit: () => void
+  undo: () => void
+  redo: () => void
   projectName: string
   width: number
   height: number
@@ -99,7 +109,54 @@ function snapshotFromState(state: EditorState): ProjectSnapshot {
   }
 }
 
+function emptyHistory() {
+  return { past: [], future: [], grouping: false, recorded: false }
+}
+
+// Clip edits replace objects, so frames can safely share unchanged clips.
+function frame({ clips, selectedClipId }: EditorState): TimelineFrame {
+  return { clips, selectedClipId }
+}
+
+function recordEdit(state: EditorState, patch: Partial<EditorState> & Pick<EditorState, 'clips'>) {
+  const unchanged = patch.clips.length === state.clips.length && patch.clips.every((clip, index) => {
+    const previous = state.clips[index]
+    return clip === previous || (Object.keys(clip) as (keyof TimelineClip)[])
+      .every((key) => clip[key] === previous[key])
+  })
+  if (unchanged) return state
+  const grouping = state.grouping && !('selectedClipId' in patch)
+  return {
+    ...patch,
+    grouping,
+    past: grouping && state.recorded ? state.past : [...state.past.slice(-99), frame(state)],
+    future: [],
+    recorded: grouping,
+  }
+}
+
+function restore(direction: 'past' | 'future') {
+  const state = useProjectStore.getState()
+  const target = state[direction].at(-1)
+  if (!target || state.grouping || state.busyLabel || state.exportProgress !== null) return
+  const opposite = direction === 'past' ? 'future' : 'past'
+  useProjectStore.setState({
+    ...target,
+    [direction]: state[direction].slice(0, -1),
+    [opposite]: [...state[opposite], frame(state)],
+    playing: false,
+    playhead: Math.min(state.playhead, Math.max(1, timelineDuration(target.clips))),
+    statusMessage: null,
+  })
+  state.persist()
+}
+
 export const useProjectStore = create<EditorState>((set, get) => ({
+  ...emptyHistory(),
+  beginEdit: () => set({ grouping: true, recorded: false }),
+  endEdit: () => set({ grouping: false, recorded: false }),
+  undo: () => restore('past'),
+  redo: () => restore('future'),
   projectName: 'Untitled project',
   width: PROJECT_WIDTH,
   height: PROJECT_HEIGHT,
@@ -183,7 +240,7 @@ export const useProjectStore = create<EditorState>((set, get) => ({
       volume: 1,
       opacity: 1,
     }
-    set((state) => ({
+    set((state) => recordEdit(state, {
       clips: [...state.clips, clip],
       selectedClipId: clip.id,
     }))
@@ -212,7 +269,7 @@ export const useProjectStore = create<EditorState>((set, get) => ({
       x: 0.5,
       y: overlappingText.length > 0 ? 0.18 : 0.82,
     }
-    set((state) => ({
+    set((state) => recordEdit(state, {
       clips: [...state.clips, clip],
       selectedClipId: clip.id,
     }))
@@ -220,7 +277,7 @@ export const useProjectStore = create<EditorState>((set, get) => ({
   },
 
   updateClip: (id, patch) => {
-    set((state) => ({
+    set((state) => recordEdit(state, {
       clips: state.clips.map((clip) => {
         if (clip.id !== id) return clip
         const next = { ...clip, ...patch }
@@ -240,7 +297,7 @@ export const useProjectStore = create<EditorState>((set, get) => ({
   },
 
   moveClip: (id, start) => {
-    set((state) => ({
+    set((state) => recordEdit(state, {
       clips: state.clips.map((clip) =>
         clip.id === id ? { ...clip, start: Math.max(0, snapTime(start)) } : clip,
       ),
@@ -248,7 +305,7 @@ export const useProjectStore = create<EditorState>((set, get) => ({
   },
 
   trimClip: (id, edge, time) => {
-    set((state) => ({
+    set((state) => recordEdit(state, {
       clips: state.clips.map((clip) => {
         if (clip.id !== id) return clip
         const asset = clip.assetId ? state.assets.find((item) => item.id === clip.assetId) : undefined
@@ -301,21 +358,21 @@ export const useProjectStore = create<EditorState>((set, get) => ({
       duration: clip.duration - offset,
       trimIn: clip.trimIn + offset,
     }
-    set({
+    set((state) => recordEdit(state, {
       clips: clips.flatMap((item) => (item.id === clip.id ? [left, right] : [item])),
       selectedClipId: right.id,
       statusMessage: 'Clip split at playhead',
-    })
+    }))
     get().persist()
   },
 
   deleteSelected: () => {
     const { selectedClipId, clips } = get()
     if (!selectedClipId) return
-    set({
+    set((state) => recordEdit(state, {
       clips: clips.filter((clip) => clip.id !== selectedClipId),
       selectedClipId: null,
-    })
+    }))
     get().persist()
   },
 
@@ -403,6 +460,7 @@ export const useProjectStore = create<EditorState>((set, get) => ({
       })
 
       set({
+        ...emptyHistory(),
         projectName: 'Sample project',
         assets,
         clips,
@@ -426,6 +484,7 @@ export const useProjectStore = create<EditorState>((set, get) => ({
     await clearMediaBlobs()
     clearProjectSnapshot()
     set({
+      ...emptyHistory(),
       projectName: 'Untitled project',
       assets: [],
       clips: [],
@@ -444,6 +503,7 @@ export const useProjectStore = create<EditorState>((set, get) => ({
     }
     const assets = await rehydrateAssets(snapshot.assets)
     set({
+      ...emptyHistory(),
       projectName: snapshot.projectName,
       width: snapshot.width,
       height: snapshot.height,

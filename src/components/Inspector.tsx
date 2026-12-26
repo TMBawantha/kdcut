@@ -7,7 +7,11 @@ export function Inspector() {
   const clip = clips.find((item) => item.id === selectedClipId)
 
   return (
-    <aside className="panel inspector">
+    <aside
+      className="panel inspector"
+      onFocus={() => useProjectStore.getState().beginEdit()}
+      onBlur={() => useProjectStore.getState().endEdit()}
+    >
       <div className="panel-title">Inspector</div>
       <div className="inspector-body">
         {!clip ? (
