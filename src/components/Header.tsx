@@ -1,7 +1,7 @@
 import { downloadBlob, exportTimeline } from '../lib/exportTimeline'
 import { useProjectStore } from '../store/projectStore'
 
-export function Header() {
+export function Header({ onHelp }: { onHelp: () => void }) {
   const projectName = useProjectStore((state) => state.projectName)
   const clips = useProjectStore((state) => state.clips)
   const assets = useProjectStore((state) => state.assets)
@@ -78,6 +78,7 @@ export function Header() {
             </div>
           </div>
         ) : null}
+        <button className="btn" title="Keyboard shortcuts (?)" aria-label="Keyboard shortcuts" onClick={onHelp}>?</button>
         <button
           className="btn btn-primary"
           data-testid="export-button"

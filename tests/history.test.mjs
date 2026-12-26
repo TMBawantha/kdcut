@@ -80,3 +80,26 @@ test('retain only the latest 100 edits', () => {
   for (let i = 1; i <= 105; i++) state().moveClip(state().selectedClipId, i)
   assert.equal(state().past.length, 100)
 })
+
+test('frame stepping pauses and respects timeline bounds without drift', () => {
+  state().togglePlay()
+  state().stepFrame(-1)
+  assert.equal(state().playing, false)
+  assert.equal(state().playhead, 0)
+  for (let i = 1; i <= 30; i++) {
+    state().stepFrame(1)
+    assert.equal(state().playhead, i / 30)
+  }
+  state().stepFrame(1)
+  assert.equal(state().playhead, 1)
+  state().stepFrame(-1)
+  assert.equal(state().playhead, 29 / 30)
+})
+
+test('normal playback resumes at 1x after fast playback', () => {
+  store.setState({ playing: true, playbackRate: 2 })
+  state().stepFrame(1)
+  state().togglePlay()
+  assert.equal(state().playbackRate, 1)
+  assert.equal(state().playing, true)
+})

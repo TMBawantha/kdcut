@@ -8,7 +8,7 @@ import {
   rehydrateAssets,
   saveProjectSnapshot,
 } from '../lib/persist'
-import { clamp, snapTime } from '../lib/time'
+import { clamp, snapTime, TIMELINE_FPS } from '../lib/time'
 import { generateToneWav } from '../lib/wav'
 import { clearMediaBlobs } from '../lib/idb'
 import {
@@ -65,6 +65,8 @@ interface EditorState {
   clips: TimelineClip[]
   selectedClipId: string | null
   playhead: number
+  playbackRate: number
+  stepFrame: (direction: -1 | 1) => void
   playing: boolean
   volume: number
   muted: boolean
@@ -181,15 +183,20 @@ export const useProjectStore = create<EditorState>((set, get) => ({
     set({ playhead: clamp(snapTime(time), 0, duration) })
   },
 
-  setPlaying: (playing) => set({ playing }),
+  playbackRate: 1,
+  stepFrame: (direction) => {
+    const frame = Math.round(get().playhead * TIMELINE_FPS) + direction
+    set({ playing: false, playhead: clamp(frame / TIMELINE_FPS, 0, get().duration()) })
+  },
+  setPlaying: (playing) => set({ playing, playbackRate: 1 }),
 
   togglePlay: () => {
     const { playing, playhead, duration } = get()
     if (!playing && playhead >= duration() - 0.01) {
-      set({ playhead: 0, playing: true })
+      set({ playhead: 0, playing: true, playbackRate: 1 })
       return
     }
-    set({ playing: !playing })
+    set({ playing: !playing, playbackRate: 1 })
   },
 
   setVolume: (volume) => set({ volume: clamp(volume, 0, 1), muted: volume === 0 ? get().muted : false }),

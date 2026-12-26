@@ -7,8 +7,6 @@ export function Preview() {
   const canvasRef = useRef<HTMLCanvasElement>(null)
   const width = useProjectStore((state) => state.width)
   const height = useProjectStore((state) => state.height)
-  const clips = useProjectStore((state) => state.clips)
-  const assets = useProjectStore((state) => state.assets)
   const playing = useProjectStore((state) => state.playing)
   const playhead = useProjectStore((state) => state.playhead)
   const volume = useProjectStore((state) => state.volume)
@@ -20,8 +18,7 @@ export function Preview() {
   const setVolume = useProjectStore((state) => state.setVolume)
   const toggleMute = useProjectStore((state) => state.toggleMute)
 
-  const stateRef = useRef({ clips, assets, playing, playhead, volume, muted, width, height })
-  stateRef.current = { clips, assets, playing, playhead, volume, muted, width, height }
+  const rate = useProjectStore((state) => state.playbackRate)
 
   useEffect(() => {
     const canvas = canvasRef.current
@@ -33,12 +30,17 @@ export function Preview() {
     let last = performance.now()
 
     const tick = (now: number) => {
-      const current = stateRef.current
+      const current = useProjectStore.getState()
+      if (current.exportProgress !== null) {
+        last = now
+        frame = requestAnimationFrame(tick)
+        return
+      }
       const dt = (now - last) / 1000
       last = now
 
       if (current.playing) {
-        const next = current.playhead + dt
+        const next = current.playhead + dt * current.playbackRate
         const total = Math.max(
           current.clips.reduce((max, clip) => Math.max(max, clip.start + clip.duration), 0),
           1,
@@ -58,6 +60,7 @@ export function Preview() {
         latest.playing,
         latest.volume,
         latest.muted,
+        latest.playbackRate,
       )
       mediaRuntime.draw(ctx, latest.clips, latest.assets, latest.playhead, latest.width, latest.height)
       frame = requestAnimationFrame(tick)
@@ -76,7 +79,7 @@ export function Preview() {
       </div>
       <div className="transport">
         <button className="btn btn-primary" data-testid="play-pause" onClick={togglePlay}>
-          {playing ? 'Pause' : 'Play'}
+          {playing ? (rate > 1 ? 'Pause 2x' : 'Pause') : 'Play'}
         </button>
         <button
           className="btn"

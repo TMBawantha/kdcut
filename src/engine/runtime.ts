@@ -50,6 +50,7 @@ export class MediaRuntime {
     playing: boolean,
     masterVolume: number,
     muted: boolean,
+    rate = 1,
   ): void {
     const assetMap = new Map(assets.map((asset) => [asset.id, asset]))
     for (const asset of assets) this.ensureAsset(asset)
@@ -70,7 +71,8 @@ export class MediaRuntime {
         video.volume = Math.max(0, Math.min(1, volume))
         if (active) {
           activeMedia.add(`v:${asset.id}`)
-          if (Math.abs(video.currentTime - localTime) > 0.18) {
+          if (video.playbackRate !== rate) video.playbackRate = rate
+          if (Math.abs(video.currentTime - localTime) > (playing ? 0.18 : 0.001)) {
             try {
               video.currentTime = Math.max(0, localTime)
             } catch {
@@ -90,7 +92,8 @@ export class MediaRuntime {
         audio.volume = Math.max(0, Math.min(1, volume))
         if (active) {
           activeMedia.add(`a:${asset.id}`)
-          if (Math.abs(audio.currentTime - localTime) > 0.18) {
+          if (audio.playbackRate !== rate) audio.playbackRate = rate
+          if (Math.abs(audio.currentTime - localTime) > (playing ? 0.18 : 0.001)) {
             try {
               audio.currentTime = Math.max(0, localTime)
             } catch {

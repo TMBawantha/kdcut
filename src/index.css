@@ -434,3 +434,16 @@ button {
     grid-template-columns: 220px 1fr 240px;
   }
 }
+
+.shortcut-help {
+  margin: auto;
+  padding: 1.25rem;
+  background: var(--panel);
+  color: var(--text);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+}
+.shortcut-help::backdrop { background: rgb(0 0 0 / 65%); }
+.shortcut-help h2 { font-weight: 700; }
+.shortcut-help dl { display: grid; grid-template-columns: auto 1fr; gap: .6rem 1rem; margin: 1rem 0; }
+.shortcut-help dt { color: var(--accent-2); }

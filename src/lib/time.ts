@@ -2,7 +2,9 @@ export function clamp(value: number, min: number, max: number): number {
   return Math.min(max, Math.max(min, value))
 }
 
-export function formatTimecode(seconds: number, fps = 30): string {
+export const TIMELINE_FPS = 30
+
+export function formatTimecode(seconds: number, fps = TIMELINE_FPS): string {
   const safe = Math.max(0, seconds)
   const totalFrames = Math.round(safe * fps)
   const frames = totalFrames % fps
