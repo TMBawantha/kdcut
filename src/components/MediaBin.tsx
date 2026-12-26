@@ -1,3 +1,4 @@
+import { FolderOpen, Upload, Music, Plus, Film } from 'lucide-react'
 import { useRef, useState } from 'react'
 import { ACCEPT_MEDIA } from '../lib/mime'
 import { formatDuration } from '../lib/time'
@@ -15,7 +16,7 @@ export function MediaBin() {
 
   return (
     <aside className="panel media-bin">
-      <div className="panel-title">Media Bin</div>
+      <div className="panel-title"><FolderOpen /> Media <span>{assets.length}</span></div>
       <div
         className={`dropzone ${dragging ? 'active' : ''}`}
         onDragOver={(event) => {
@@ -33,13 +34,13 @@ export function MediaBin() {
           void importFiles(event.dataTransfer.files)
         }}
       >
-        <div style={{ marginBottom: 10 }}>Drop video, audio, or images here</div>
+        <div style={{ marginBottom: 10 }}>Drop video, audio or images</div>
         <div style={{ display: 'flex', gap: 8, justifyContent: 'center', flexWrap: 'wrap' }}>
           <button className="btn" onClick={() => inputRef.current?.click()} disabled={Boolean(busyLabel)}>
-            Import files
+            <Upload /> Import files
           </button>
           <button
-            className="btn btn-primary"
+            className="btn sample"
             data-testid="load-sample"
             onClick={() => {
               if (
@@ -54,7 +55,7 @@ export function MediaBin() {
             }}
             disabled={Boolean(busyLabel)}
           >
-            Load Sample Project
+            <Film /> Load Sample Project
           </button>
         </div>
         <input
@@ -77,14 +78,21 @@ export function MediaBin() {
         ) : (
           assets.map((asset) => (
             <div className="asset-card" key={asset.id}>
-              <div>
+              <div className="thumb">
+                {asset.kind === 'video' ? (
+                  <video muted playsInline preload="metadata" src={asset.objectUrl} />
+                ) : asset.kind === 'image' ? (
+                  <img loading="lazy" alt="" src={asset.objectUrl} />
+                ) : <Music />}
+              </div>
+              <div title={asset.name}>
                 <div style={{ fontSize: 13, fontWeight: 600 }}>{asset.name}</div>
                 <div style={{ color: 'var(--muted)', fontSize: 12 }}>
                   {asset.kind} · {formatDuration(asset.duration)}
                 </div>
               </div>
-              <button className="btn" onClick={() => addAssetToTimeline(asset.id)}>
-                Add
+              <button className="btn" aria-label={`Add ${asset.name} to timeline`} title="Add to timeline" onClick={() => addAssetToTimeline(asset.id)}>
+                <Plus />
               </button>
             </div>
           ))

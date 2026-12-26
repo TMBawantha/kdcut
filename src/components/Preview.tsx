@@ -1,3 +1,4 @@
+import { Play, Pause, Square, Volume2, VolumeX } from 'lucide-react'
 import { useEffect, useRef } from 'react'
 import { mediaRuntime } from '../engine/runtime'
 import { formatTimecode } from '../lib/time'
@@ -129,17 +130,17 @@ export function Preview() {
         </div>
       </div>
       <div className="transport">
-        <button className="btn btn-primary" data-testid="play-pause" onClick={togglePlay}>
-          {playing ? 'Pause' : 'Play'}
+        <button className="btn btn-primary" aria-label={playing ? 'Pause' : 'Play'} title={playing ? 'Pause' : 'Play'} data-testid="play-pause" onClick={togglePlay}>
+          {playing ? <Pause /> : <Play />}
         </button>
         <button
-          className="btn"
+          className="btn" aria-label="Stop" title="Stop"
           onClick={() => {
             setPlaying(false)
             setPlayhead(0)
           }}
         >
-          Stop
+          <Square />
         </button>
         <div className="timecode" data-testid="timecode">
           {formatTimecode(playhead)} / {formatTimecode(duration())}
@@ -162,8 +163,8 @@ export function Preview() {
           style={{ flex: 1 }}
           aria-label="Scrub playhead"
         />
-        <button className="btn" onClick={toggleMute} data-testid="mute-button">
-          {muted ? 'Unmute' : 'Mute'}
+        <button className="btn" onClick={toggleMute} aria-label={muted ? 'Unmute' : 'Mute'} title={muted ? 'Unmute' : 'Mute'} data-testid="mute-button">
+          {muted ? <VolumeX /> : <Volume2 />}
         </button>
         <input
           type="range"

@@ -1,8 +1,9 @@
+import { Clapperboard, Download, ShieldCheck, Keyboard } from 'lucide-react'
 import { downloadBlob, exportTimeline } from '../lib/exportTimeline'
 import { useProjectStore } from '../store/projectStore'
 import { ASPECT_PRESETS } from '../types'
 
-export function Header() {
+export function Header({ onHelp }: { onHelp: () => void }) {
   const projectName = useProjectStore((state) => state.projectName)
   const clips = useProjectStore((state) => state.clips)
   const assets = useProjectStore((state) => state.assets)
@@ -58,16 +59,11 @@ export function Header() {
   return (
     <header className="header">
       <div className="brand">
-        <img src="./favicon.svg" alt="" />
-        <div>
-          <div>KDCut</div>
-          <div style={{ color: 'var(--muted)', fontSize: 12, fontWeight: 500 }}>
-            {projectName} · 100% browser-based, offline-first open-source video editor
-          </div>
-        </div>
+        <Clapperboard aria-hidden="true" /> KDCut
+        <span className="project">{projectName}</span>
       </div>
-      <div className="badge" data-testid="offline-badge">
-        100% Offline • Files stay on your device
+      <div className="badge" data-testid="offline-badge" title="Files stay on your device">
+        <ShieldCheck aria-hidden="true" /> Offline
       </div>
       <div className="header-actions">
         <div role="status" aria-atomic="true">
@@ -90,6 +86,9 @@ export function Header() {
             </div>
           </div>
         ) : null}
+        <button className="btn" aria-label="Keyboard shortcuts" title="Keyboard shortcuts (?)" onClick={onHelp}>
+          <Keyboard aria-hidden="true" />
+        </button>
         <select
           className="preset-select"
           data-testid="aspect-preset"
@@ -113,7 +112,7 @@ export function Header() {
           onClick={() => void onExport()}
           disabled={exporting}
         >
-          Export
+          <Download aria-hidden="true" /> Export
         </button>
       </div>
     </header>

@@ -1,12 +1,13 @@
+import { Undo2, Redo2, Scissors, Trash2, Type, Minus, Plus, Maximize2, Film, AudioLines } from 'lucide-react'
 import { useMemo, useRef, type PointerEvent as ReactPointerEvent } from 'react'
 import { useProjectStore } from '../store/projectStore'
 import type { TimelineClip } from '../types'
 
 function clipColor(clip: TimelineClip): string {
-  if (clip.kind === 'audio') return '#0f766e'
-  if (clip.kind === 'text') return '#b45309'
+  if (clip.kind === 'audio') return '#115747'
+  if (clip.kind === 'text') return '#5b3897'
   if (clip.kind === 'image') return '#4338ca'
-  return '#1d4ed8'
+  return '#204ea4'
 }
 
 export function Timeline() {
@@ -88,69 +89,70 @@ export function Timeline() {
       <div className="timeline-toolbar">
         <button
           className="btn"
-          data-testid="undo-button"
+          data-testid="undo-button" aria-label="Undo"
           onClick={undo}
           disabled={!canUndo}
           title="Undo (Ctrl/Cmd+Z)"
         >
-          Undo
+          <Undo2 />
         </button>
         <button
           className="btn"
-          data-testid="redo-button"
+          data-testid="redo-button" aria-label="Redo"
           onClick={redo}
           disabled={!canRedo}
           title="Redo (Ctrl/Cmd+Shift+Z)"
         >
-          Redo
+          <Redo2 />
         </button>
-        <button className="btn" data-testid="split-clip" disabled={!selectedClipId} onClick={splitSelected}>
-          Split at playhead
+        <button className="btn" data-testid="split-clip" aria-label="Split at playhead" title="Split at playhead" disabled={!selectedClipId} onClick={splitSelected}>
+          <Scissors /> Split
         </button>
-        <button className="btn" data-testid="delete-clip" disabled={!selectedClipId} onClick={deleteSelected}>
-          Delete
+        <button className="btn" data-testid="delete-clip" aria-label="Delete" title="Delete" disabled={!selectedClipId} onClick={deleteSelected}>
+          <Trash2 />
         </button>
-        <button className="btn" data-testid="add-text" onClick={addTextOverlay}>
-          Add Text Overlay
+        <button className="btn" data-testid="add-text" aria-label="Add Text Overlay" title="Add Text Overlay" onClick={addTextOverlay}>
+          <Type /> Text
         </button>
-        <button
-          className="btn"
-          disabled={pxPerSecond <= 20}
-          data-testid="zoom-out"
-          onClick={() => setPxPerSecond(pxPerSecond / 1.25)}
-          aria-label="Zoom timeline out"
-        >
-          −
-        </button>
-        <button
-          className="btn"
-          disabled={pxPerSecond >= 240}
-          data-testid="zoom-in"
-          onClick={() => setPxPerSecond(pxPerSecond * 1.25)}
-          aria-label="Zoom timeline in"
-        >
-          +
-        </button>
-        <label className="zoom-label">
-          Zoom
-          <input
-            type="range"
-            min={20}
-            max={240}
-            step="any"
-            value={pxPerSecond}
-            onChange={(event) => setPxPerSecond(Number(event.target.value))}
-            aria-label="Timeline zoom"
-            data-testid="timeline-zoom"
-          />
-        </label>
-        <button
-          className="btn"
-          data-testid="zoom-fit"
-          onClick={fitToScreen}
-        >
-          Fit
-        </button>
+        <div className="zoom-controls">
+          <button
+            className="btn"
+            disabled={pxPerSecond <= 20}
+            data-testid="zoom-out"
+            onClick={() => setPxPerSecond(pxPerSecond / 1.25)}
+            aria-label="Zoom timeline out"
+          >
+            <Minus />
+          </button>
+          <button
+            className="btn"
+            disabled={pxPerSecond >= 240}
+            data-testid="zoom-in"
+            onClick={() => setPxPerSecond(pxPerSecond * 1.25)}
+            aria-label="Zoom timeline in"
+          >
+            <Plus />
+          </button>
+          <label className="zoom-label">
+            <input
+              type="range"
+              min={20}
+              max={240}
+              step="any"
+              value={pxPerSecond}
+              onChange={(event) => setPxPerSecond(Number(event.target.value))}
+              aria-label="Timeline zoom"
+              data-testid="timeline-zoom"
+            />
+          </label>
+          <button
+            className="btn"
+            data-testid="zoom-fit" aria-label="Fit" title="Fit"
+            onClick={fitToScreen}
+          >
+            <Maximize2 />
+          </button>
+        </div>
         <span style={{ color: 'var(--muted)', fontSize: 12, marginLeft: 'auto' }}>
           Drag edges to trim • ? for shortcuts
         </span>
@@ -188,7 +190,7 @@ export function Timeline() {
           </div>
           {tracks.map((track) => (
             <div className="track-row" key={track.id}>
-              <div className="track-label">{track.name}</div>
+              <div className="track-label">{track.kind === 'audio' ? <AudioLines /> : track.kind === 'text' ? <Type /> : <Film />}{track.name}</div>
               <div
                 className="track-lane"
                 data-track={track.kind}

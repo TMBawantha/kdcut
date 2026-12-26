@@ -117,7 +117,7 @@ export default function App() {
 
   return (
     <div className="app-shell" data-testid="app-shell">
-      <Header />
+      <Header onHelp={() => setShowShortcuts(true)} />
       <div className="workspace">
         <MediaBin />
         <Preview />
