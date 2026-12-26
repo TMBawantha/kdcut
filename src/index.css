@@ -195,6 +195,7 @@ button {
 }
 
 .preview-column {
+  min-height: 0;
   display: grid;
   grid-template-rows: 1fr auto;
   min-width: 0;
@@ -202,6 +203,7 @@ button {
 }
 
 .preview-stage {
+  container-type: size;
   display: grid;
   place-items: center;
   padding: 18px;
@@ -209,7 +211,7 @@ button {
 }
 
 .preview-frame {
-  width: min(100%, 960px);
+  width: min(100%, 960px, 100cqh * 16 / 9);
   aspect-ratio: 16 / 9;
   background: #000;
   border-radius: 16px;
