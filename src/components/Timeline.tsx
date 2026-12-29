@@ -153,7 +153,7 @@ export function Timeline() {
                       }}
                     >
                       <span className="clip-handle start" data-handle="start" />
-                      {clip.kind === 'text' ? clip.text : clip.name}
+                      <span className="clip-label">{clip.kind === 'text' ? clip.text : clip.name}</span>
                       <span className="clip-handle end" data-handle="end" />
                     </div>
                   ))}
