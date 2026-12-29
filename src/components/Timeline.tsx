@@ -1,3 +1,4 @@
+import { bindWheel } from '../lib/timelineWheel'
 import { useMemo, useRef, type PointerEvent as ReactPointerEvent } from 'react'
 import { useProjectStore } from '../store/projectStore'
 import type { TimelineClip } from '../types'
@@ -61,7 +62,7 @@ export function Timeline() {
           Drag clips to move • drag edges to trim
         </span>
       </div>
-      <div className="timeline-scroll">
+      <div ref={bindWheel} className="timeline-scroll">
         <div className="timeline-inner" style={{ width: laneWidth + 148 }}>
           <div
             className="playhead"
