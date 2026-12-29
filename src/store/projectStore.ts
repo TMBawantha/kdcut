@@ -1,3 +1,4 @@
+import { readPreviewAudio, savePreviewAudio } from '../lib/previewAudio'
 import { create } from 'zustand'
 import { createId } from '../lib/ids'
 import { generateSampleVideoBlob } from '../lib/demo'
@@ -109,8 +110,7 @@ export const useProjectStore = create<EditorState>((set, get) => ({
   selectedClipId: null,
   playhead: 0,
   playing: false,
-  volume: 1,
-  muted: false,
+  ...readPreviewAudio(),
   pxPerSecond: 80,
   hydrated: false,
   busyLabel: null,
@@ -463,3 +463,7 @@ export const useProjectStore = create<EditorState>((set, get) => ({
   setExportProgress: (exportProgress) => set({ exportProgress }),
   setStatusMessage: (statusMessage) => set({ statusMessage }),
 }))
+
+useProjectStore.subscribe((state, previous) => {
+  if (state.volume !== previous.volume || state.muted !== previous.muted) savePreviewAudio(state)
+})
