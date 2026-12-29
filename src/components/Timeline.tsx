@@ -1,4 +1,5 @@
-import { useMemo, useRef, type PointerEvent as ReactPointerEvent } from 'react'
+import { followPosition } from '../lib/follow'
+import { useLayoutEffect, useMemo, useRef, type PointerEvent as ReactPointerEvent } from 'react'
 import { useProjectStore } from '../store/projectStore'
 import type { TimelineClip } from '../types'
 
@@ -35,6 +36,31 @@ export function Timeline() {
     originEnd: number
   } | null>(null)
 
+  const playing = useProjectStore((state) => state.playing)
+  const lineRef = useRef<HTMLDivElement>(null)
+  const manual = useRef(false)
+
+  useLayoutEffect(() => {
+    const pane = lineRef.current?.closest<HTMLElement>('.timeline-scroll')
+    if (!playing || !pane) return
+    manual.current = false
+    const suspend = () => { manual.current = true }
+    pane.addEventListener('wheel', suspend)
+    pane.addEventListener('pointerdown', suspend)
+    return () => {
+      pane.removeEventListener('wheel', suspend)
+      pane.removeEventListener('pointerdown', suspend)
+    }
+  }, [playing])
+
+  useLayoutEffect(() => {
+    const line = lineRef.current
+    const pane = line?.closest<HTMLElement>('.timeline-scroll')
+    if (!playing || manual.current || dragRef.current || !line || !pane) return
+    const left = followPosition(line.offsetLeft, pane.scrollLeft, pane.clientWidth)
+    if (left !== pane.scrollLeft) pane.scrollLeft = left
+  }, [playing, playhead, pxPerSecond])
+
   const ticks = useMemo(() => {
     const total = Math.ceil(duration() + 4)
     return Array.from({ length: total + 1 }, (_, index) => index)
@@ -64,6 +90,7 @@ export function Timeline() {
       <div className="timeline-scroll">
         <div className="timeline-inner" style={{ width: laneWidth + 148 }}>
           <div
+            ref={lineRef}
             className="playhead"
             style={{ left: 148 + playhead * pxPerSecond }}
             data-testid="playhead"
