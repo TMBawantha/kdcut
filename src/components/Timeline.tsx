@@ -58,7 +58,7 @@ export function Timeline() {
           Add Text Overlay
         </button>
         <span style={{ color: 'var(--muted)', fontSize: 12, marginLeft: 'auto' }}>
-          Drag clips to move • drag edges to trim
+          Home: start • End: last clip • Drag clips to move • drag edges to trim
         </span>
       </div>
       <div className="timeline-scroll">

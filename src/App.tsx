@@ -1,3 +1,4 @@
+import { boundaryTime } from './lib/boundary'
 import { useEffect } from 'react'
 import { Header } from './components/Header'
 import { Inspector } from './components/Inspector'
@@ -21,6 +22,12 @@ export default function App() {
     const onKey = (event: KeyboardEvent) => {
       const target = event.target as HTMLElement | null
       if (target && ['INPUT', 'TEXTAREA'].includes(target.tagName)) return
+      const time = boundaryTime(event, useProjectStore.getState().clips)
+      if (time !== undefined) {
+        event.preventDefault()
+        useProjectStore.setState({ playing: false, playhead: time })
+        return
+      }
       if (event.code === 'Space') {
         event.preventDefault()
         togglePlay()
