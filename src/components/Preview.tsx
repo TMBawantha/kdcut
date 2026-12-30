@@ -102,6 +102,7 @@ export function Preview() {
           }}
           style={{ flex: 1 }}
           aria-label="Scrub playhead"
+          aria-valuetext={formatTimecode(Math.min(playhead, duration()))}
         />
         <button className="btn" onClick={toggleMute} data-testid="mute-button">
           {muted ? 'Unmute' : 'Mute'}
