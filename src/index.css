@@ -175,6 +175,21 @@ button {
   background: rgba(255, 107, 74, 0.08);
 }
 
+@media (max-height: 680px) {
+  .media-bin {
+    overflow-y: auto;
+  }
+
+  .media-bin .dropzone {
+    margin: 6px;
+    padding: 6px;
+  }
+
+  .media-bin .asset-list {
+    min-height: 88px;
+  }
+}
+
 .asset-list {
   overflow: auto;
   padding: 0 12px 12px;
@@ -184,6 +199,7 @@ button {
 }
 
 .asset-card {
+  flex-shrink: 0;
   display: grid;
   grid-template-columns: 1fr auto;
   gap: 8px;
