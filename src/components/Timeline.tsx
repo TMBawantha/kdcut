@@ -82,7 +82,7 @@ export function Timeline() {
                 key={tick}
                 style={{
                   position: 'absolute',
-                  left: 148 + tick * pxPerSecond,
+                  left: 148 + tick * pxPerSecond + (tick === 0 ? 9 : 0),
                   top: 6,
                   color: 'var(--muted)',
                   fontSize: 11,
