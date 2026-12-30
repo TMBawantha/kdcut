@@ -40,6 +40,18 @@ function timelineDuration(clips: TimelineClip[]): number {
   return clips.reduce((max, clip) => Math.max(max, clipEnd(clip)), 0)
 }
 
+// Reject conflicting edits, but allow touching edges and preserve legacy projects.
+function checkedEdit(clips: TimelineClip[], original: TimelineClip, next: TimelineClip): TimelineClip {
+  if (original.start === next.start && original.duration === next.duration && original.trackId === next.trackId) {
+    return next
+  }
+  const conflict = clips.some((other) =>
+    other.id !== next.id && other.trackId === next.trackId &&
+    next.start < other.start + other.duration && other.start < next.start + next.duration,
+  )
+  return conflict ? original : next
+}
+
 function nextStartOnTrack(clips: TimelineClip[], trackId: string): number {
   return clips
     .filter((clip) => clip.trackId === trackId)
@@ -192,9 +204,12 @@ export const useProjectStore = create<EditorState>((set, get) => ({
 
   addTextOverlay: () => {
     const start = get().playhead
-    const overlappingText = get().clips.filter(
-      (clip) => clip.kind === 'text' && start < clip.start + clip.duration && start + 3 > clip.start,
-    )
+    if (get().clips.some((clip) =>
+      clip.trackId === TEXT_TRACK_ID && start < clip.start + clip.duration && start + 3 > clip.start,
+    )) {
+      set({ statusMessage: 'Choose a free three-second space on the text track.' })
+      return
+    }
     const clip: TimelineClip = {
       id: createId('clip'),
       trackId: TEXT_TRACK_ID,
@@ -210,7 +225,7 @@ export const useProjectStore = create<EditorState>((set, get) => ({
       fontSize: 56,
       color: '#ffffff',
       x: 0.5,
-      y: overlappingText.length > 0 ? 0.18 : 0.82,
+      y: 0.82,
     }
     set((state) => ({
       clips: [...state.clips, clip],
@@ -233,7 +248,7 @@ export const useProjectStore = create<EditorState>((set, get) => ({
           next.trimOut = Math.max(next.trimIn + MIN_CLIP_DURATION, next.trimOut)
           next.duration = next.trimOut - next.trimIn
         }
-        return next
+        return checkedEdit(state.clips, clip, next)
       }),
     }))
     get().persist()
@@ -242,7 +257,9 @@ export const useProjectStore = create<EditorState>((set, get) => ({
   moveClip: (id, start) => {
     set((state) => ({
       clips: state.clips.map((clip) =>
-        clip.id === id ? { ...clip, start: Math.max(0, snapTime(start)) } : clip,
+        clip.id === id
+          ? checkedEdit(state.clips, clip, { ...clip, start: Math.max(0, snapTime(start)) })
+          : clip,
       ),
     }))
   },
@@ -261,21 +278,21 @@ export const useProjectStore = create<EditorState>((set, get) => ({
           const maxStart = clip.start + clip.duration - MIN_CLIP_DURATION
           const nextStart = clamp(time, Math.max(0, clip.start - clip.trimIn), maxStart)
           const delta = nextStart - clip.start
-          return {
+          return checkedEdit(state.clips, clip, {
             ...clip,
             start: nextStart,
             trimIn: clip.trimIn + delta,
             duration: clip.duration - delta,
-          }
+          })
         }
 
         const nextEnd = clamp(time, clip.start + MIN_CLIP_DURATION, clip.start + (sourceDuration - clip.trimIn))
         const duration = nextEnd - clip.start
-        return {
+        return checkedEdit(state.clips, clip, {
           ...clip,
           duration,
           trimOut: clip.trimIn + duration,
-        }
+        })
       }),
     }))
   },
